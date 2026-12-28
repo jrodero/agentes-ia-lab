@@ -122,73 +122,7 @@
           <button class="primary-btn wide" type="submit" name="authMode" value="register">Crear cuenta</button>
           <button class="secondary-btn wide" type="submit" name="authMode" value="login">Entrar</button>
         </div>
-        <button class="auth-link-button" id="forgot-password-toggle" type="button">
-          ¿Olvidaste tu contraseña?
-        </button>
         <p class="auth-feedback" id="auth-feedback" aria-live="polite"></p>
-        <div class="auth-recovery is-hidden" id="auth-recovery">
-          <p class="auth-note">Escribe tu email para generar un token temporal de recuperación.</p>
-
-          <label>
-            Email para recuperar
-            <input type="email" name="recoveryEmail" maxlength="80" placeholder="tu@email.com" />
-          </label>
-
-          <button class="secondary-btn wide" id="forgot-password-button" type="button">Generar token temporal</button>
-
-          <p class="auth-feedback auth-token" id="recovery-token-output" aria-live="polite"></p>
-
-          <label>
-            Token de recuperación
-            <input type="text" name="resetToken" maxlength="80" placeholder="Pega aquí el token" />
-          </label>
-
-          <label>
-            Nueva contraseña
-            <div class="password-field">
-              <input
-                type="password"
-                name="resetPassword"
-                minlength="8"
-                maxlength="80"
-                placeholder="Mínimo 8 caracteres"
-              />
-              <button
-                class="password-toggle"
-                type="button"
-                data-toggle-password
-                aria-label="Mostrar nueva contraseña"
-                aria-pressed="false"
-              >
-                👁️
-              </button>
-            </div>
-          </label>
-
-          <label>
-            Confirmar nueva contraseña
-            <div class="password-field">
-              <input
-                type="password"
-                name="resetPasswordConfirm"
-                minlength="8"
-                maxlength="80"
-                placeholder="Repite tu nueva contraseña"
-              />
-              <button
-                class="password-toggle"
-                type="button"
-                data-toggle-password
-                aria-label="Mostrar confirmación de nueva contraseña"
-                aria-pressed="false"
-              >
-                👁️
-              </button>
-            </div>
-          </label>
-
-          <button class="primary-btn wide" id="reset-password-button" type="button">Actualizar contraseña</button>
-        </div>
         <p class="auth-note">Demo local: tu perfil y tu actividad se guardan en este servidor local.</p>
       </form>
     </div>

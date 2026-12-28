@@ -1347,11 +1347,6 @@ const authNameInput = authForm?.elements.namedItem("name");
 const authUsernameInput = authForm?.elements.namedItem("username");
 const authPasswordInput = authForm?.elements.namedItem("password");
 const authConfirmPasswordInput = authForm?.elements.namedItem("confirmPassword");
-const forgotPasswordToggle = document.getElementById("forgot-password-toggle");
-const forgotPasswordButton = document.getElementById("forgot-password-button");
-const resetPasswordButton = document.getElementById("reset-password-button");
-const authRecovery = document.getElementById("auth-recovery");
-const recoveryTokenOutput = document.getElementById("recovery-token-output");
 const passwordToggleButtons = Array.from(authForm?.querySelectorAll("[data-toggle-password]") || []);
 const appShell = document.getElementById("app-shell");
 const topbarTag = document.getElementById("topbar-tag");
@@ -2365,83 +2360,6 @@ passwordToggleButtons.forEach((button) => {
   });
 });
 
-if (forgotPasswordToggle && authRecovery) {
-  forgotPasswordToggle.addEventListener("click", () => {
-    authRecovery.classList.toggle("is-hidden");
-    if (recoveryTokenOutput) {
-      recoveryTokenOutput.textContent = "";
-    }
-  });
-}
-
-if (forgotPasswordButton) {
-  forgotPasswordButton.addEventListener("click", async () => {
-    authFeedback.textContent = "";
-    if (recoveryTokenOutput) {
-      recoveryTokenOutput.textContent = "";
-    }
-
-    const recoveryEmail = authForm.elements.namedItem("recoveryEmail")?.value.trim();
-    if (!recoveryEmail) {
-      authFeedback.textContent = "Necesitamos tu email para generar el token.";
-      return;
-    }
-
-    try {
-      const data = await api("/api/auth/forgot-password", {
-        method: "POST",
-        body: { email: recoveryEmail },
-      });
-
-      if (recoveryTokenOutput) {
-        recoveryTokenOutput.textContent = `Token temporal: ${data.token}`;
-      }
-    } catch (error) {
-      authFeedback.textContent = error.message;
-    }
-  });
-}
-
-if (resetPasswordButton) {
-  resetPasswordButton.addEventListener("click", async () => {
-    authFeedback.textContent = "";
-
-    const resetToken = authForm.elements.namedItem("resetToken")?.value.trim();
-    const resetPassword = authForm.elements.namedItem("resetPassword")?.value || "";
-    const resetPasswordConfirm = authForm.elements.namedItem("resetPasswordConfirm")?.value || "";
-
-    if (!resetToken || !resetPassword) {
-      authFeedback.textContent = "Completa el token y la nueva contraseña.";
-      return;
-    }
-
-    if (resetPassword !== resetPasswordConfirm) {
-      authFeedback.textContent = "Las contraseñas no coinciden";
-      return;
-    }
-
-    try {
-      await api("/api/auth/reset-password", {
-        method: "POST",
-        body: {
-          token: resetToken,
-          password: resetPassword,
-        },
-      });
-
-      authFeedback.textContent = "Contraseña actualizada. Ya puedes iniciar sesión.";
-      if (recoveryTokenOutput) {
-        recoveryTokenOutput.textContent = "";
-      }
-      authForm.elements.namedItem("resetToken").value = "";
-      authForm.elements.namedItem("resetPassword").value = "";
-      authForm.elements.namedItem("resetPasswordConfirm").value = "";
-    } catch (error) {
-      authFeedback.textContent = error.message;
-    }
-  });
-}
-
 async function bootstrap() {
   const [user, data] = await Promise.all([getCurrentUserSilently(), api("/api/community/bootstrap")]);
   state.user = user ?? data.user;
@@ -2557,12 +2475,6 @@ authForm.addEventListener("submit", async (event) => {
     }
     if (authConfirmPasswordInput) {
       authConfirmPasswordInput.value = "";
-    }
-    if (authRecovery) {
-      authRecovery.classList.add("is-hidden");
-    }
-    if (recoveryTokenOutput) {
-      recoveryTokenOutput.textContent = "";
     }
     renderApp();
   } catch (error) {

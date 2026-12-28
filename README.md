@@ -20,6 +20,8 @@ La contraseña se define en la variable de entorno `ADMIN_PASSWORD` (mínimo 12 
 
 `data/users.json` se genera al arrancar y no se versiona.
 
+La recuperación de contraseña está desactivada hasta que el código se pueda enviar por correo al dueño de la cuenta.
+
 ## Rutas principales
 
 - `/` landing principal con asistente y reserva
@@ -31,4 +33,4 @@ La contraseña se define en la variable de entorno `ADMIN_PASSWORD` (mínimo 12 
 npm test
 ```
 
-La prueba levanta el servidor con archivos temporales aislados y valida salud, autenticación, comunidad, favoritos, checklist, bitácora y recuperación de contraseña.
+La prueba levanta el servidor con archivos temporales aislados y valida salud, autenticación, comunidad, favoritos, checklist, bitácora y que la recuperación de contraseña siga desactivada.
