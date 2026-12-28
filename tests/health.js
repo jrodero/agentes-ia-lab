@@ -1,4 +1,5 @@
 import { spawn } from "child_process";
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 
@@ -6,6 +7,7 @@ const port = String(3200 + Math.floor(Math.random() * 400));
 const baseUrl = `http://127.0.0.1:${port}`;
 const password = "ClaveSegura123";
 const newPassword = "NuevaClave456";
+const adminPassword = crypto.randomBytes(12).toString("hex");
 const email = `healthcheck+${Date.now()}@example.com`;
 const tempDir = path.join(process.cwd(), "tests", ".tmp");
 const authFile = path.join(tempDir, `users-${Date.now()}.json`);
@@ -114,6 +116,7 @@ const server = spawn("node", ["server.js"], {
   env: {
     ...process.env,
     PORT: port,
+    ADMIN_PASSWORD: adminPassword,
     AUTH_FILE: authFile,
     COMMUNITY_FILE: communityFile,
   },
@@ -308,6 +311,14 @@ try {
       method: "GET",
       path: "/api/auth/me",
       expectedStatus: 401,
+    },
+    {
+      method: "POST",
+      path: "/api/auth/login",
+      expectedStatus: 200,
+      body: { email: "roderojuan@gmail.com", password: adminPassword },
+      validate: ({ data }) =>
+        data.user?.role === "admin" ? "" : "ADMIN_PASSWORD no dio acceso a la cuenta de administrador.",
     },
   ];
 

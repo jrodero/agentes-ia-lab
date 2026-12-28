@@ -11,6 +11,15 @@ npm start
 
 El servidor queda disponible en `http://localhost:4000` por defecto.
 
+### Cuenta de administrador
+
+La contraseña se define en la variable de entorno `ADMIN_PASSWORD` (mínimo 12 caracteres), en `.env` o en el panel del hosting. Nunca se guarda en el código.
+
+- Si no está definida, no se crea ni se modifica la cuenta de administrador.
+- Si cambia, al reiniciar se actualiza la contraseña y se cierran las sesiones abiertas de esa cuenta.
+
+`data/users.json` se genera al arrancar y no se versiona.
+
 ## Rutas principales
 
 - `/` landing principal con asistente y reserva
