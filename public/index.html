@@ -473,7 +473,6 @@
         <div class="landing-auth-points" role="list" aria-label="Qué puedes hacer">
           <span role="listitem">Registro</span>
           <span role="listitem">Login</span>
-          <span role="listitem">Recuperar contraseña</span>
         </div>
       </div>
 
@@ -536,32 +535,10 @@
 
           <div class="landing-auth-actions">
             <button class="btn btn-gold" type="submit" name="authMode" value="register">Crear cuenta</button>
-            <button class="btn btn-border" type="submit" name="authMode" value="login">Entrar</button>
+            <button class="btn btn-border-dark" type="submit" name="authMode" value="login">Entrar</button>
           </div>
-
-          <button class="landing-auth-link" id="landing-forgot-toggle" type="button">
-            ¿Olvidaste tu contraseña?
-          </button>
 
           <p class="landing-auth-feedback" id="landing-auth-feedback" aria-live="polite"></p>
-
-          <div class="landing-auth-recovery" id="landing-auth-recovery" hidden>
-            <p class="landing-auth-note">Escribe tu email para iniciar la recuperación.</p>
-
-            <label for="landing-recovery-email">
-              Email para recuperar
-              <input
-                id="landing-recovery-email"
-                type="email"
-                name="recoveryEmail"
-                maxlength="80"
-                placeholder="tu@email.com"
-              />
-            </label>
-
-            <button class="btn btn-border" id="landing-forgot-submit" type="button">Enviar instrucciones</button>
-            <p class="landing-auth-feedback" id="landing-recovery-feedback" aria-live="polite"></p>
-          </div>
         </form>
       </div>
     </div>
@@ -694,10 +671,6 @@
     if (!authForm) return;
 
     const authFeedback = document.getElementById("landing-auth-feedback");
-    const forgotToggle = document.getElementById("landing-forgot-toggle");
-    const forgotPanel = document.getElementById("landing-auth-recovery");
-    const forgotSubmit = document.getElementById("landing-forgot-submit");
-    const recoveryFeedback = document.getElementById("landing-recovery-feedback");
 
     async function parseJson(response) {
       try {
@@ -768,39 +741,6 @@
       } catch (error) {
         authFeedback.textContent = error.message;
       }
-    });
-
-    forgotToggle.addEventListener("click", () => {
-      forgotPanel.hidden = !forgotPanel.hidden;
-      recoveryFeedback.textContent = "";
-
-      if (!forgotPanel.hidden) {
-        authForm.elements.recoveryEmail.focus();
-      }
-    });
-
-    forgotSubmit.addEventListener("click", async () => {
-      recoveryFeedback.textContent = "";
-      const email = String(authForm.elements.recoveryEmail.value || authForm.elements.email.value || "").trim();
-
-      if (!email) {
-        recoveryFeedback.textContent = "Escribe tu email.";
-        return;
-      }
-
-      try {
-        await fetch("/api/auth/forgot-password", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email }),
-        });
-      } catch {
-        // Mostramos siempre el mismo mensaje para no exponer si el email existe o no.
-      }
-
-      recoveryFeedback.textContent = "Si el email existe, recibirás instrucciones.";
     });
   })();
 </script>

@@ -1,11 +1,12 @@
 import { spawn } from "child_process";
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 
 const port = String(3200 + Math.floor(Math.random() * 400));
 const baseUrl = `http://127.0.0.1:${port}`;
 const password = "ClaveSegura123";
-const newPassword = "NuevaClave456";
+const adminPassword = crypto.randomBytes(12).toString("hex");
 const email = `healthcheck+${Date.now()}@example.com`;
 const tempDir = path.join(process.cwd(), "tests", ".tmp");
 const authFile = path.join(tempDir, `users-${Date.now()}.json`);
@@ -14,7 +15,6 @@ const communityFile = path.join(tempDir, `community-${Date.now()}.json`);
 let cookie = "";
 let createdPostId = "";
 let createdEntryId = "";
-let resetToken = "";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -114,6 +114,7 @@ const server = spawn("node", ["server.js"], {
   env: {
     ...process.env,
     PORT: port,
+    ADMIN_PASSWORD: adminPassword,
     AUTH_FILE: authFile,
     COMMUNITY_FILE: communityFile,
   },
@@ -252,46 +253,21 @@ try {
     {
       method: "POST",
       path: "/api/auth/forgot-password",
-      expectedStatus: 200,
-      body: {
-        email,
-      },
-      validate: ({ data }) => {
-        resetToken = data.token || "";
-        return resetToken ? "" : "No se devolvió el token de recuperación.";
-      },
+      expectedStatus: 503,
+      body: { email },
+      validate: ({ data }) => (data.token ? "La recuperación no debe devolver el token." : ""),
     },
     {
       method: "POST",
       path: "/api/auth/reset-password",
-      expectedStatus: 200,
-      body: () => ({
-        token: resetToken,
-        password: newPassword,
-      }),
-    },
-    {
-      method: "GET",
-      path: "/api/auth/me",
-      expectedStatus: 401,
-    },
-    {
-      method: "POST",
-      path: "/api/auth/login",
-      expectedStatus: 401,
-      body: {
-        email,
-        password,
-      },
+      expectedStatus: 503,
+      body: { token: "token-de-prueba", password: "otra-clave-123" },
     },
     {
       method: "POST",
       path: "/api/auth/login",
       expectedStatus: 200,
-      body: {
-        email,
-        password: newPassword,
-      },
+      body: { email, password },
     },
     {
       method: "DELETE",
@@ -308,6 +284,14 @@ try {
       method: "GET",
       path: "/api/auth/me",
       expectedStatus: 401,
+    },
+    {
+      method: "POST",
+      path: "/api/auth/login",
+      expectedStatus: 200,
+      body: { email: "roderojuan@gmail.com", password: adminPassword },
+      validate: ({ data }) =>
+        data.user?.role === "admin" ? "" : "ADMIN_PASSWORD no dio acceso a la cuenta de administrador.",
     },
   ];
 

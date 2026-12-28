@@ -4,5 +4,6 @@ leads.json
 .DS_Store
 community-data.json
 data/sessions.json
+data/users.json
 tests/.tmp/
 test-results/

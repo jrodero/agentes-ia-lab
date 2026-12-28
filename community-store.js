@@ -18,7 +18,6 @@ const BOOTSTRAP_ADMIN = {
   name: "Jota",
   username: "juanote",
   email: "roderojuan@gmail.com",
-  password: "MaTT22eo22",
   role: "admin",
   origin: "Argentina",
   bio:
@@ -225,29 +224,45 @@ function buildUserRecord({ name, username, email, password, origin, stage = "exp
   };
 }
 
+// La contraseña del admin sale solo de ADMIN_PASSWORD. Si la cuenta ya existe con otra
+// contraseña, se actualiza y se cierran sus sesiones: así se puede rotar una clave filtrada.
 export function ensureBootstrapAdminUser() {
-  const store = loadAuthStore();
-  const normalizedEmail = normalizeEmail(BOOTSTRAP_ADMIN.email);
-  const normalizedUsername = normalizeUsername(BOOTSTRAP_ADMIN.username);
-  const exists = store.users.some(
-    (user) => user.email === normalizedEmail || normalizeUsername(user.username) === normalizedUsername
-  );
-
-  if (exists) {
+  const password = process.env.ADMIN_PASSWORD || "";
+  if (!password) {
+    console.warn("ADMIN_PASSWORD no está definida: no se crea ni se actualiza la cuenta de administrador.");
     return;
   }
 
-  const adminUser = buildUserRecord({
-    name: BOOTSTRAP_ADMIN.name,
-    username: BOOTSTRAP_ADMIN.username,
-    email: BOOTSTRAP_ADMIN.email,
-    password: BOOTSTRAP_ADMIN.password,
-    origin: BOOTSTRAP_ADMIN.origin,
-    stage: BOOTSTRAP_ADMIN.stage,
-    role: BOOTSTRAP_ADMIN.role,
-    bio: BOOTSTRAP_ADMIN.bio,
-  });
+  if (password.length < 12) {
+    console.warn("ADMIN_PASSWORD debe tener al menos 12 caracteres: se ignora.");
+    return;
+  }
 
+  const store = loadAuthStore();
+  const normalizedEmail = normalizeEmail(BOOTSTRAP_ADMIN.email);
+  const normalizedUsername = normalizeUsername(BOOTSTRAP_ADMIN.username);
+  const existing = store.users.find(
+    (user) => user.email === normalizedEmail || normalizeUsername(user.username) === normalizedUsername
+  );
+
+  if (existing) {
+    if (existing.id !== BOOTSTRAP_ADMIN.id) {
+      console.warn("El email o usuario del administrador pertenece a otra cuenta: no se modifica.");
+      return;
+    }
+
+    if (verifyPassword(password, existing.passwordHash)) {
+      return;
+    }
+
+    existing.passwordHash = hashPassword(password);
+    store.sessions = store.sessions.filter((session) => session.userId !== existing.id);
+    store.passwordResetTokens = store.passwordResetTokens.filter((item) => item.userId !== existing.id);
+    saveAuthStore(store);
+    return;
+  }
+
+  const adminUser = buildUserRecord({ ...BOOTSTRAP_ADMIN, password });
   adminUser.id = BOOTSTRAP_ADMIN.id;
   store.users.push(adminUser);
   saveAuthStore(store);

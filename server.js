@@ -9,7 +9,6 @@ import {
   addReply,
   authenticateUser,
   createSession,
-  createPasswordResetToken,
   createUser,
   deleteDiaryEntry,
   deleteSession,
@@ -20,7 +19,6 @@ import {
   getBootstrapData,
   getSessionCookie,
   publicUser,
-  resetPasswordWithToken,
   toggleChecklist,
   toggleFavorite,
 } from "./community-store.js";
@@ -331,47 +329,9 @@ app.get("/api/auth/me", (req, res) => {
   res.json({ user });
 });
 
-app.post("/api/auth/forgot-password", (req, res) => {
-  const { email } = req.body;
-
-  if (!email) {
-    return res.status(400).json({ error: "Necesitamos un email para iniciar la recuperación." });
-  }
-
-  try {
-    const reset = createPasswordResetToken(email);
-    res.json({
-      ok: true,
-      message: "Token de recuperación generado.",
-      token: reset.token,
-      expiresAt: reset.expiresAt,
-    });
-  } catch (error) {
-    res.status(404).json({ error: error.message });
-  }
-});
-
-app.post("/api/auth/reset-password", (req, res) => {
-  const { token, password } = req.body;
-
-  if (!token || !password) {
-    return res.status(400).json({ error: "Faltan el token o la nueva contraseña." });
-  }
-
-  if (password.length < 8) {
-    return res.status(400).json({ error: "La contraseña debe tener al menos 8 caracteres." });
-  }
-
-  try {
-    const user = resetPasswordWithToken({ token, password });
-    res.json({
-      ok: true,
-      message: "La contraseña se actualizó correctamente.",
-      user,
-    });
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
+// Desactivadas hasta que el código de recuperación se envíe por correo.
+app.post(["/api/auth/forgot-password", "/api/auth/reset-password"], (_req, res) => {
+  res.status(503).json({ error: "La recuperación de contraseña no está disponible por ahora." });
 });
 
 app.post("/api/auth/register", registerCommunityUser);
